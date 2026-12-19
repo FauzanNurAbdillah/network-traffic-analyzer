@@ -1,0 +1,82 @@
+[
+  {
+    "jenis": "Port scan",
+    "tingkat": "Tinggi",
+    "sumber": "10.0.0.66",
+    "tujuan": "10.0.0.10",
+    "bukti": "SYN ke 301 port berbeda; 298 balasan RST (port tertutup); port terbuka: [22, 80, 443]",
+    "contoh_paket": [
+      593,
+      595,
+      597,
+      599,
+      601
+    ],
+    "filter": "ip.src==10.0.0.66 && ip.dst==10.0.0.10 && tcp.flags.syn==1 && tcp.flags.ack==0",
+    "rekomendasi": "Cek perangkat 10.0.0.66. Blokir atau isolasi jika tidak dikenal; tutup port [22, 80, 443] jika tidak dipakai."
+  },
+  {
+    "jenis": "Beaconing (indikasi C2)",
+    "tingkat": "Tinggi",
+    "sumber": "10.0.0.23",
+    "tujuan": "203.0.113.50:8080",
+    "bukti": "15 koneksi dengan jeda rata-rata 59.9 detik (variasi 1.6%) — sangat teratur seperti mesin",
+    "contoh_paket": [
+      209,
+      424,
+      1261,
+      1278,
+      1287
+    ],
+    "filter": "ip.dst==203.0.113.50 && tcp.dstport==8080 && tcp.flags.syn==1",
+    "rekomendasi": "Isolasi 10.0.0.23, scan antivirus, dan cek reputasi 203.0.113.50 di VirusTotal/AbuseIPDB."
+  },
+  {
+    "jenis": "DNS tunneling",
+    "tingkat": "Tinggi",
+    "sumber": "10.0.0.23",
+    "tujuan": "exfil-lab.test",
+    "bukti": "40 subdomain unik, rata-rata panjang nama 72 karakter, 40 query TXT. Contoh: 9eda393cd905ac524161f67fc5426d67580eb991090c06ff.000.data.exfil-lab.te",
+    "contoh_paket": [
+      1314,
+      1316,
+      1318,
+      1320,
+      1322
+    ],
+    "filter": "dns.qry.name contains \"exfil-lab.test\"",
+    "rekomendasi": "Blokir domain exfil-lab.test di DNS/firewall dan periksa proses di 10.0.0.23 yang membuat query ini."
+  },
+  {
+    "jenis": "Banyak NXDOMAIN (indikasi DGA)",
+    "tingkat": "Sedang",
+    "sumber": "10.0.0.23",
+    "tujuan": "DNS server",
+    "bukti": "35 domain tidak ditemukan. Contoh: kkgkpbthqlzdvjlnmdzh.top, rloudoekhmokjzlyokzx.top, vcadktnbbuhvblpkkze.xyz",
+    "contoh_paket": [
+      1421,
+      1423,
+      1425,
+      1427,
+      1429
+    ],
+    "filter": "ip.addr==10.0.0.23 && dns.flags.rcode==3",
+    "rekomendasi": "Domain acak beruntun biasa dipakai malware untuk mencari server C2. Periksa 10.0.0.23."
+  },
+  {
+    "jenis": "HTTP mencurigakan",
+    "tingkat": "Sedang",
+    "sumber": "10.0.0.23",
+    "tujuan": "203.0.113.50:8080",
+    "bukti": "15 request POST /gate.php; Host berupa IP langsung (tanpa nama domain); User-Agent tidak wajar: 'Mozilla/4.0 (compatible; MSIE 6.0)'",
+    "contoh_paket": [
+      212,
+      427,
+      1264,
+      1281,
+      1290
+    ],
+    "filter": "ip.dst==203.0.113.50 && http.request",
+    "rekomendasi": "Traffic tanpa enkripsi ke IP langsung dengan User-Agent kuno adalah pola khas malware."
+  }
+]

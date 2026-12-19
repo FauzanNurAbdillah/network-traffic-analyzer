@@ -1,0 +1,19 @@
+# Capture pribadi TIDAK di-upload (berisi riwayat situs & IP rumah).
+# Hanya sampel lab sintetis yang ikut ke GitHub.
+pcap/*
+!pcap/lab_sample.pcap
+!pcap/README.md
+
+# Laporan dari capture pribadi juga tidak di-upload; contoh lab tetap ikut.
+reports/*
+!reports/lab_sample/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Sistem
+.DS_Store
+Thumbs.db
